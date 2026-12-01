@@ -12,12 +12,6 @@ import (
 	"time"
 )
 
-// exception is one entry of architecture-exceptions.json, schema 1. Two rules
-// exist: prohibited-import (Value is the exact import path) and source-length
-// (Value is the file's ceiling in lines, above the class maximum, and needs
-// enforced budgets). Every exception must be exact, owned by the layer that
-// owns its file, dated, unexpired, used, and linked to the record of its
-// removal.
 type exception struct {
 	Rule        string `json:"rule"`
 	Path        string `json:"path"`
@@ -35,9 +29,8 @@ func (e *exception) UnmarshalJSON(data []byte) error {
 	return strictObject(data, (*fields)(e))
 }
 
-// strictObject decodes a JSON object into target, refusing duplicate keys
-// (case-insensitive, so an alias cannot silently replace a constraint),
-// unknown fields and trailing data.
+// encoding/json matches keys case-insensitively and lets a later duplicate win,
+// so a second "Rule" could quietly replace "rule": duplicates are refused first.
 func strictObject(data []byte, target any) error {
 	d := json.NewDecoder(bytes.NewReader(data))
 	opening, err := d.Token()
@@ -133,12 +126,8 @@ func readExceptions(root string, now time.Time, p policy) ([]*exception, error) 
 	return registry.Exceptions, nil
 }
 
-// removalRecord checks what an exception's removalTask names. A repository
-// Markdown file (a path ending in .md) is read: its first line is a heading
-// naming the file (# <name without .md>) and it carries exactly one
-// "Status:" line in an open state. Anything else is a reference to a record
-// archcheck cannot read (an issue URL, a task code): it must be one token,
-// and the exception's expiry date is then what holds the removal to account.
+// Only a repository .md record can be read; any other reference is held to
+// account by the exception's expiry date alone.
 func removalRecord(root, ref string) error {
 	if strings.TrimSpace(ref) == "" || strings.ContainsAny(ref, " \t\n\r") {
 		return fmt.Errorf("a removal record is required: a repository .md path, an issue URL or a task code, without spaces; got %q", ref)
