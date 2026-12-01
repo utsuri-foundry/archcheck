@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "status": "active",
+  "sourceBudgetEnforcement": "advisory",
+  "sourceRoots": ["cmd", "internal"],
+  "sourceExtensions": ["go"],
+  "languageProfiles": ["docs/go.md"],
+  "ignoredDirectories": [".git"],
+  "layers": [
+    {
+      "name": "app-command",
+      "packagePrefix": "cmd/app",
+      "responsibility": "The command's facade.",
+      "allowedImports": ["fmt"],
+      "verification": "go test ./cmd/app"
+    }
+  ],
+  "sourceBudgets": {
+    "production": {"warning": 300, "maximum": 500},
+    "facade": {"warning": 150, "maximum": 250},
+    "test": {"warning": 500, "maximum": 800}
+  },
+  "classification": {
+    "testPathPrefixes": [],
+    "testFileSuffixes": [],
+    "facadeFiles": [],
+    "facadeDirectories": ["cmd"]
+  },
+  "forbiddenModuleNames": ["util", "utils", "common", "helpers", "misc"],
+  "requiredDocuments": ["README.md"]
+}
