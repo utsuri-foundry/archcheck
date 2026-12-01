@@ -70,8 +70,8 @@ func (p policy) validate(root string) error {
 			return fmt.Errorf("invalid %s source budgets", class)
 		}
 	}
-	if len(p.RequiredDocuments) == 0 || len(p.LanguageProfiles) == 0 || len(p.ForbiddenModuleNames) == 0 {
-		return fmt.Errorf("required documents, language profiles and forbidden names must be declared")
+	if len(p.RequiredDocuments) == 0 || len(p.ForbiddenModuleNames) == 0 {
+		return fmt.Errorf("required documents and forbidden names must be declared")
 	}
 	for _, path := range append(append([]string{}, p.RequiredDocuments...), p.LanguageProfiles...) {
 		if err := regularPath(root, path); err != nil {

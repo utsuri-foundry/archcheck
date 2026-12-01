@@ -77,6 +77,8 @@ func TestPolicyChecks(t *testing.T) {
 			p.RequiredDocuments = append(p.RequiredDocuments, "missing.md")
 		}, "required document missing.md"},
 		{"missing language profile", func(t *testing.T, r string, p *policy) { p.LanguageProfiles = []string{"absent.md"} }, "required document absent.md"},
+		{"no language profiles", func(t *testing.T, r string, p *policy) { p.LanguageProfiles = nil }, ""},
+		{"no required documents", func(t *testing.T, r string, p *policy) { p.RequiredDocuments = nil }, "required documents and forbidden names"},
 		{"directory document", func(t *testing.T, r string, p *policy) { p.RequiredDocuments = []string{"src"} }, "not a regular file"},
 		{"traversal document", func(t *testing.T, r string, p *policy) { p.RequiredDocuments = []string{"../README.md"} }, "invalid exact"},
 		{"symlink document", func(t *testing.T, r string, p *policy) {

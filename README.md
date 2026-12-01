@@ -54,7 +54,7 @@ quietly replace a rule.
 | `layers` | The owners. Each has `name`, `packagePrefix` (owns that directory and everything below it, by whole path components: `cmd/app` does not own `cmd/app-other`), `allowedImports` (the exact import paths it may use, standard library included), and free-text `responsibility` and `verification`. Exactly one layer must own each production package. |
 | `forbiddenModuleNames` | Names refused for any production directory or package name, compared in lower case. |
 | `requiredDocuments` | Exact repository files that must exist (no globs, directories or symbolic links). |
-| `languageProfiles` | Exact repository files, checked like `requiredDocuments`: the language guides the repository follows. |
+| `languageProfiles` | Optional. Exact repository files, checked like `requiredDocuments`: language guides kept in the repository. A repository that follows shared standards by reference declares its profiles where it records that reference, and leaves this empty or out. |
 | `sourceBudgetEnforcement` | `"advisory"` or `"enforced"`, see below. |
 | `sourceBudgets` | `{"production": {...}, "facade": {...}, "test": {...}}`, each `{"warning": n, "maximum": m}` with `0 < n <= m`, in lines. |
 | `classification` | Which files count as tests or facades for the budgets: `testPathPrefixes`, `testFileSuffixes`, `facadeFiles`, `facadeDirectories`. Files ending in `_test.go` and files under any `testdata` directory are always tests. Anything else is production. |
