@@ -1,18 +1,11 @@
-// Command archcheck enforces a Go repository's declared architecture policy
-// (architecture.json): every production package has exactly one owning layer,
-// each layer imports only what it lists, generic catch-all package names are
-// refused, required documents exist, source files stay within their length
-// budgets, and every exception (architecture-exceptions.json) is exact, owned,
-// dated, used and linked to the record that will remove it.
+// Command archcheck enforces a Go repository's declared architecture: the
+// policy in architecture.json and the exceptions in
+// architecture-exceptions.json, both described in the README.
 //
 // Usage:
 //
 //	archcheck [-C dir]
 //	archcheck -version
-//
-// It reads the policy from the repository root (the current directory, or
-// dir), prints advisory notes on standard output and exits 1 with the first
-// violation on standard error. Usage errors exit 2.
 package main
 
 import (
@@ -51,8 +44,6 @@ func command(args []string, stdout, stderr io.Writer) int {
 	return 0
 }
 
-// moduleVersion is the version Go recorded when it built this binary: the tag
-// when installed or run as a tool from a release, "(devel)" from a checkout.
 func moduleVersion() string {
 	if info, ok := debug.ReadBuildInfo(); ok && info.Main.Version != "" {
 		return info.Main.Version
@@ -60,7 +51,6 @@ func moduleVersion() string {
 	return "(devel)"
 }
 
-// runAt checks the repository at root as of now.
 func runAt(root string, now time.Time, output io.Writer) error {
 	p, err := readPolicy(root)
 	if err != nil {

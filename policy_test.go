@@ -138,7 +138,6 @@ func TestPolicyJSON(t *testing.T) {
 
 func TestClassification(t *testing.T) {
 	_, p := policyFixture(t)
-	// Tests take precedence over facade directories; prefixes match components.
 	cases := map[string]string{"src/code.go": "production", "src/main.go": "facade", "src/entry/parse.go": "facade", "src/entry/parse_test.go": "test", "src/entrypoint/code.go": "production", "src/fixtures/example.go": "test", "src/fixtures-other/code.go": "production", "src/check_spec.go": "test", "src/testdata/tagged.go": "test"}
 	for path, want := range cases {
 		if got := p.classify(path); got != want {
@@ -154,7 +153,6 @@ func TestAdvisoryBudgets(t *testing.T) {
 	writeFile(t, r, "src/testdata/example.go", "//go:build ignored\n\npackage example\n"+strings.Repeat("\n", 7))
 	writeFile(t, r, "src/large.go", "package source\n"+strings.Repeat("\n", 7))
 	var out bytes.Buffer
-	// Advisory: above the maximum is a note, never a failure.
 	checkError(t, runAt(r, testNow, &out), "")
 	for _, want := range []string{"src/main.go: advisory facade source length 3", "src/example_test.go: advisory test source length 9", "src/testdata/example.go: advisory test source length 10", "src/large.go: advisory production source length 8"} {
 		if !strings.Contains(out.String(), want) {
@@ -205,7 +203,6 @@ func TestOwnershipAndImports(t *testing.T) {
 	}
 }
 
-// The fixtures under testdata/ carry their own policy (testdata/policy.json).
 func TestFixtures(t *testing.T) {
 	data, err := os.ReadFile("testdata/policy.json")
 	if err != nil {

@@ -13,8 +13,6 @@ import (
 	"strings"
 )
 
-// policy is architecture.json, schema 1. Field names match case-insensitively,
-// as encoding/json does; unknown fields and duplicate keys are refused.
 type policy struct {
 	Schema                                                              int
 	Status, SourceBudgetEnforcement                                     string
@@ -36,9 +34,6 @@ type classification struct {
 	TestPathPrefixes, TestFileSuffixes, FacadeFiles, FacadeDirectories []string
 }
 
-// Budget enforcement modes: advisory only prints a note above the warning,
-// enforced also fails above the maximum unless a source-length exception
-// raises the ceiling for that exact file.
 const (
 	advisory = "advisory"
 	enforced = "enforced"
@@ -86,8 +81,6 @@ func (p policy) validate(root string) error {
 	return nil
 }
 
-// check runs the source rules alone, without the repository's documents or
-// exceptions; the fixture tests use it.
 func check(root string, p policy) error { return inspect(root, p, io.Discard, nil) }
 
 func inspect(root string, p policy, output io.Writer, exceptions []*exception) error {
@@ -119,8 +112,8 @@ func inspect(root string, p policy, output io.Writer, exceptions []*exception) e
 		if err := p.checkLength(rel, data, output, exceptions); err != nil {
 			return err
 		}
-		// Tests and fixtures are measured above but own no package: build tags
-		// and testdata directories do not hide production code from the rules.
+		// Build tags exempt nothing: every file is measured, and only tests and
+		// testdata skip the ownership and import rules.
 		if strings.HasSuffix(rel, "_test.go") || slices.Contains(strings.Split(rel, "/"), "testdata") {
 			return nil
 		}
@@ -212,11 +205,10 @@ func (p policy) checkPackage(rel, path string, data []byte, exceptions []*except
 	return nil
 }
 
-// within matches whole path components, so cmd/app does not own cmd/app-other.
+// Whole path components: cmd/app does not own cmd/app-other.
 func within(path, prefix string) bool { return path == prefix || strings.HasPrefix(path, prefix+"/") }
 
-// classify names the budget a file is measured against. Tests take precedence
-// over facades.
+// Tests take precedence over facades.
 func (p policy) classify(path string) string {
 	if strings.HasSuffix(path, "_test.go") || slices.Contains(strings.Split(path, "/"), "testdata") {
 		return "test"
@@ -242,8 +234,7 @@ func (p policy) classify(path string) string {
 	return "production"
 }
 
-// regularPath accepts an exact repository file: never a glob, a directory, a
-// path outside the root or a symbolic link anywhere along the way.
+// A symbolic link anywhere along the path is refused, not followed.
 func regularPath(root, path string) error {
 	if !fs.ValidPath(path) || path == "." || strings.ContainsAny(path, `\*?[]`) {
 		return fmt.Errorf("invalid exact repository path %q", path)
